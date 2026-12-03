@@ -409,13 +409,31 @@
     updateToggleLabel();
   });
 
+  // 隨機：列表淡出 → 瞬間定位到抽中的卡片 → 淡入後外框閃一下
+  var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var randTimers = [];
   $('randomBtn').addEventListener('click', function () {
     var pool = state.all.filter(inView);
     if (!pool.length) return;
     var c = pool[Math.floor(Math.random() * pool.length)];
-    document.querySelectorAll('.card[open]').forEach(function (d) { d.open = false; });
+    randTimers.forEach(clearTimeout); randTimers = [];
+    hidePeek(); closeStack();
     history.replaceState(null, '', '#' + c.id);
-    focusCard(c.id);
+    var list = $('list');
+    function jump() {
+      document.querySelectorAll('.card[open]').forEach(function (d) { d.open = false; });
+      focusCard(c.id, true);
+    }
+    if (reduceMQ.matches) { list.classList.remove('fading'); jump(); return; }
+    list.classList.add('fading');
+    randTimers.push(setTimeout(function () {
+      jump();
+      list.classList.remove('fading');
+      randTimers.push(setTimeout(function () {
+        var el = document.getElementById(c.id);
+        if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+      }, 200));
+    }, 150));
   });
 
   // 星號與概念連結：列表和面板共用

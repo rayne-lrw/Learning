@@ -104,6 +104,9 @@
 
   /* 內容 */
   main { padding: 20px 0 80px; min-width: 0; }
+  #list { transition: opacity .2s ease; }
+  #list.fading { opacity: 0; transition-duration: .15s; }
+  @media (prefers-reduced-motion: reduce) { #list, #list.fading { transition: none; } }
   .status { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
   .section h2 { font-size: 18px; margin: 28px 0 2px; }
   .section .desc { color: var(--muted); font-size: 14px; margin: 0 0 12px; }

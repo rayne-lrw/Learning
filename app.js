@@ -8,7 +8,7 @@
     ['howto', '怎麼用']
   ];
 
-  var state = { categories: [], all: [], byId: {}, cat: 'all', q: '', fav: loadFav(), stack: [], start: 0 };
+  var state = { categories: [], all: [], byId: Object.create(null), cat: 'all', q: '', fav: loadFav(), stack: [], start: 0 };
   var PANEL_W = 420, SPINE_W = 46;
   var mobileMQ = window.matchMedia('(max-width: 860px)');
   var hoverMQ = window.matchMedia('(hover: hover) and (min-width: 861px)');
@@ -56,7 +56,8 @@
   function baseName(n) { return n.replace(/（.*?）/g, '').trim(); }
 
   // 名稱對照表：用來把文中「某概念」自動連到該卡片
-  var nameMap = {};
+  // 用沒有原型的物件，避免「constructor」之類的字查到 JavaScript 內建屬性
+  var nameMap = Object.create(null);
   function buildNameMap() {
     state.all.forEach(function (c) {
       nameMap[c.name] = c.id;
@@ -129,8 +130,15 @@
     fetch('data/categories.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (idx) {
-        state.categories = idx.categories;
-        return Promise.all(idx.categories.map(function (cat) {
+        // 分類 id 會寫進 HTML 屬性、file 會組成讀取路徑，格式不符就略過
+        state.categories = (idx.categories || []).filter(function (cat) {
+          var ok = cat && typeof cat.id === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(cat.id) &&
+            cat.id !== 'all' && cat.id !== 'fav' && typeof cat.name === 'string' &&
+            typeof cat.file === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*\.json$/.test(cat.file);
+          if (!ok) console.warn('略過格式不正確的分類：', cat && cat.id);
+          return ok;
+        });
+        return Promise.all(state.categories.map(function (cat) {
           return fetch('data/' + cat.file, { cache: 'no-cache' })
             .then(function (r) { if (!r.ok) throw new Error(cat.file + ' ' + r.status); return r.json(); })
             .then(function (items) {
@@ -355,7 +363,8 @@
   }
 
   function openFromHash() {
-    var id = decodeURIComponent(location.hash.slice(1));
+    var id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
     if (id && state.byId[id]) focusCard(id, true);
   }
 

@@ -17,7 +17,7 @@
 ## 專案
 - 靜態網站，沒有建置步驟：`index.html` 讀取 `data/` 的 JSON 顯示內容。
 - 概念資料格式、新增分類的方式見 `README.md`。
-- 修改 `app.js`、`theme.js` 或 `index.html` 時，要更新 `index.html` 裡的版號：兩個 `<script>` 網址的 `?v=` 和頁尾的「版本」要一致，版號用台灣時間的時間戳 `YYYYMMDDHHmm`（可用 `TZ=Asia/Taipei date +%Y%m%d%H%M` 產生），讓瀏覽器不會沿用舊快取。
+- 修改 `app.js`、`theme.js` 或 `index.html` 時，要更新 `index.html` 裡的版號：兩個 `<script>` 網址的 `?v=` 和頁尾的「版本」要一致，版號用以秒為單位的 Unix 時間戳記（用 `date +%s` 產生），讓瀏覽器不會沿用舊快取。
 - 新增概念時：
   - 先確認 `id` 和名稱沒有和現有概念重複。
   - 四個欄位 `what`、`example`、`why`、`howto` 都要填，風格比照現有條目（白話、具體例子、條列用 `- `）。
